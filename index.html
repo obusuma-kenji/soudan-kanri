@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ハラスメント外部一次相談窓口 対応管理システム</title>
+<style>
+  :root{
+    --paper:#F2F1EC;--surface:#FCFBF8;--ink:#22302A;--muted:#616E67;
+    --pine:#2D4C3D;--pine-deep:#223B30;--sage:#8AA694;--line:#E3E1D8;--field:#fff;
+    --radius:14px;--shadow:0 1px 2px rgba(34,48,42,.04),0 6px 22px rgba(34,48,42,.06);
+    --red:#B4432E;--red-bg:#F7E9E5;--amber:#B57A21;--amber-bg:#F6EDDB;--ok:#3E7A5A;--ok-bg:#E7F0EA;--blue:#356283;--blue-bg:#E6EEF3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.75;font-size:15px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{line-height:1.4} a{color:var(--pine)} button{font-family:inherit;cursor:pointer}
+
+  header{background:var(--pine);color:#fff;padding:13px 20px;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(34,48,42,.12)}
+  .bar{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-size:15.5px;font-weight:700}
+  .brand small{display:block;font-size:11px;font-weight:400;opacity:.8;letter-spacing:.06em;margin-top:1px}
+  nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;transition:background .15s}
+  nav button:hover{background:rgba(255,255,255,.22)} nav button.active{background:#fff;color:var(--pine)}
+  .scope{background:var(--amber-bg);color:#6b4d18;font-size:12px;text-align:center;padding:7px 14px;line-height:1.5}
+
+  main{max-width:960px;margin:0 auto;padding:24px 18px 72px}
+  .view{display:none} .view.active{display:block}
+  h2.title{font-size:20px;font-weight:700;margin:4px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .stack{display:grid;gap:12px}
+
+  .case{display:grid;gap:6px;cursor:pointer;transition:border-color .15s,transform .05s}
+  .case:hover{border-color:var(--sage)} .case:active{transform:translateY(1px)}
+  .case-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .case-body{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{font-size:12px;color:var(--muted)}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .b-緊急{background:var(--red-bg);color:var(--red)} .b-要注意{background:var(--amber-bg);color:var(--amber)} .b-通常{background:var(--ok-bg);color:var(--ok)}
+  .status{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:6px;background:#EDECE4;color:var(--muted);white-space:nowrap}
+  .status.受付{background:var(--blue-bg);color:var(--blue)}
+  .status.記録作成中{background:#EFEAF3;color:#664283}
+  .status.会社報告済{background:#F6EDDB;color:#8a5c14}
+  .status.完了{background:var(--ok-bg);color:var(--ok)}
+  .tag-reported{font-size:11px;font-weight:700;color:var(--ok);border:1px solid var(--sage);border-radius:6px;padding:2px 8px}
+  .tag-anon{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+
+  .field{display:grid;gap:6px;margin-bottom:15px}
+  label{font-size:13.5px;font-weight:600} .opt{font-weight:400;color:var(--muted);font-size:12px;margin-left:5px}
+  input[type=text],input[type=email],select,textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  textarea{min-height:90px;resize:vertical;line-height:1.7} .msg-area{min-height:130px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px rgba(45,76,61,.12)}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23616E67' d='M7 10l5 5 5-5z'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:38px}
+  .two{display:flex;gap:14px;flex-wrap:wrap} .two>.field{flex:1;min-width:190px}
+
+  .btn{background:var(--pine);color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14.5px;font-weight:700;transition:background .15s}
+  .btn:hover{background:var(--pine-deep)} .btn.ghost{background:transparent;color:var(--pine);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#fff;border-color:var(--sage)} .btn.sm{padding:8px 14px;font-size:13px;border-radius:8px}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid #E7CFC8} .btn.danger:hover{background:var(--red-bg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  .triage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:15px}
+  .triage h3{font-size:14px;margin:0 0 3px} .triage .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.55;cursor:pointer}
+  .check input{margin-top:3px;flex:none;width:17px;height:17px;accent-color:var(--pine)}
+  .lvl-out{margin-top:11px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .escalate{background:var(--red-bg);border:1px solid #E3B8AD;border-left:4px solid var(--red);border-radius:10px;padding:13px 15px;color:#7a2a1b;font-size:13.5px;line-height:1.7;margin-bottom:16px}
+  .escalate strong{color:var(--red)}
+  .consent-warn{background:var(--amber-bg);border-left:4px solid var(--amber);border-radius:8px;padding:11px 14px;color:#6b4d18;font-size:13px;line-height:1.6;margin-bottom:14px}
+
+  .out{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 15px;font-family:"SFMono-Regular",Consolas,"Yu Gothic",monospace;font-size:12.5px;line-height:1.85;white-space:pre-wrap;color:var(--ink);max-height:440px;overflow:auto}
+  .note{font-size:12.5px;color:var(--muted);background:var(--paper);border-radius:10px;padding:12px 14px;margin-bottom:14px;line-height:1.7}
+  .note b{color:var(--pine)}
+  details{margin-bottom:14px} summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--pine);padding:4px 0}
+  details ul{margin:6px 0 0;padding-left:20px;font-size:12.5px;color:var(--muted);line-height:1.7}
+
+  .section-h{font-size:14.5px;font-weight:700;margin:26px 0 12px;color:var(--pine);padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:5px 12px;font-size:13.5px;margin-bottom:8px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  .field-view{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 13px;font-size:14px;white-space:pre-wrap;line-height:1.7}
+  .log{display:grid;gap:8px;margin-top:8px}
+  .log-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px}
+  .log-item .t{font-size:11px;color:var(--muted);margin-bottom:2px}
+  .empty{text-align:center;color:var(--muted);padding:46px 20px;font-size:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-size:13.5px;transition:all .25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .comp-item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .comp-item:last-child{border-bottom:none} .comp-item .nm{font-weight:600}
+  @media(max-width:560px){.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">ハラスメント外部一次相談窓口 対応管理<small>受付・傾聴・記録・会社報告のための業務システム</small></div>
+    <nav>
+      <button data-view="list" class="active">相談一覧</button>
+      <button data-view="new">新規受付</button>
+      <button data-view="companies">顧問先</button>
+      <button data-view="settings">設定</button>
+    </nav>
+  </div>
+</header>
+<div class="scope">🔒 データはこのパソコン内にのみ保存され、外部送信されません／⚖ 当窓口は受付・傾聴・記録・報告までを担い、事実認定・処分の判断は行いません</div>
+
+<main>
+  <!-- LIST -->
+  <section id="view-list" class="view active">
+    <h2 class="title">相談一覧</h2>
+    <p class="sub">受け付けた相談の状況を管理します。顧問先・状態・キーワードで絞り込めます。</p>
+    <div class="row" style="margin-bottom:16px">
+      <input type="text" id="search" placeholder="キーワードで検索" style="flex:1;min-width:160px">
+      <select id="filter-company" style="width:auto"><option value="">すべての顧問先</option></select>
+      <select id="filter-status" style="width:auto">
+        <option value="">すべての状態</option><option>受付</option><option>記録作成中</option><option>会社報告済</option><option>完了</option>
+      </select>
+    </div>
+    <div id="list" class="stack"></div>
+  </section>
+
+  <!-- NEW -->
+  <section id="view-new" class="view">
+    <h2 class="title">新規受付</h2>
+    <p class="sub">届いた相談を受け付けます。まず最小限を記録し、詳しい整理（相談記録）は保存後の画面で行います。</p>
+    <div class="card">
+      <div class="two">
+        <div class="field">
+          <label>顧問先企業（甲）</label>
+          <select id="f-company"></select>
+        </div>
+        <div class="field">
+          <label>受付方法</label>
+          <select id="f-channel"><option>メール</option><option>Webフォーム</option><option>電話</option><option>オンライン面談</option><option>対面</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>相談の区分</label>
+        <select id="f-category">
+          <option>パワーハラスメント</option><option>セクシュアルハラスメント</option>
+          <option>妊娠・出産・育児介護等に関するハラスメント</option><option>カスタマーハラスメント</option>
+          <option selected>その他・区分不明</option>
+        </select>
+      </div>
+      <div class="two">
+        <div class="field"><label>相談者名<span class="opt">任意・匿名可</span></label><input type="text" id="f-name" placeholder="匿名希望など"></div>
+        <div class="field"><label>連絡先<span class="opt">任意</span></label><input type="text" id="f-contact" placeholder="メール・電話など"></div>
+      </div>
+      <label class="check" style="margin-bottom:12px"><input type="checkbox" id="f-anon">匿名を希望している</label>
+      <div class="field">
+        <label>相談内容（受信原文）</label>
+        <textarea id="f-message" class="msg-area" placeholder="届いた相談の本文を貼り付けてください。"></textarea>
+      </div>
+
+      <div class="triage">
+        <h3>緊急性の確認</h3>
+        <p class="hint">当てはまる項目にチェック。安全に関わる項目があれば、自動対応で終わらせず、安全確保と会社の緊急連絡先等への連絡を優先します。</p>
+        <label class="check"><input type="checkbox" class="tg" data-crit="1">生命・身体に差し迫った危険がうかがえる</label>
+        <label class="check"><input type="checkbox" class="tg" data-crit="1">自傷・他害のおそれをうかがわせる</label>
+        <label class="check"><input type="checkbox" class="tg" data-crit="1">暴力・脅迫・重大な性被害が起きている／起きた</label>
+        <label class="check"><input type="checkbox" class="tg" data-crit="1">報復・証拠隠滅のおそれで切迫している</label>
+        <label class="check"><input type="checkbox" class="tg">継続中で、精神的に強く追い詰められている様子</label>
+        <label class="check"><input type="checkbox" class="tg">強い不安・体調不良・就業への支障を訴えている</label>
+        <div class="lvl-out">判定：<span id="lvl" class="badge b-通常">通常</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="save-case">受付して保存</button>
+        <button class="btn ghost" id="cancel-new">クリア</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="view-detail" class="view">
+    <button class="btn ghost sm" id="back-list" style="margin-bottom:16px">← 一覧へ戻る</button>
+    <div id="detail"></div>
+  </section>
+
+  <!-- COMPANIES -->
+  <section id="view-companies" class="view">
+    <h2 class="title">顧問先企業（甲）</h2>
+    <p class="sub">相談を受け付ける契約企業を登録します。報告先・緊急連絡先は、会社への報告や緊急対応で使います。</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-h" style="margin-top:0">新規登録</div>
+      <div class="field"><label>企業名</label><input type="text" id="c-name" placeholder="株式会社○○"></div>
+      <div class="two">
+        <div class="field"><label>報告先担当者<span class="opt">人事等</span></label><input type="text" id="c-report" placeholder="人事部 ○○様"></div>
+        <div class="field"><label>報告先連絡先</label><input type="text" id="c-reportc" placeholder="メール・電話"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>緊急連絡先</label><input type="text" id="c-emg" placeholder="緊急時の連絡先"></div>
+        <div class="field"><label>従業員数区分</label>
+          <select id="c-band"><option>50名未満</option><option>50〜100名未満</option><option>100〜200名未満</option><option>200〜300名未満</option><option>301名以上</option></select>
+        </div>
+      </div>
+      <button class="btn sm" id="add-company">登録</button>
+    </div>
+    <div class="card"><div id="company-list"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view">
+    <h2 class="title">設定</h2>
+    <p class="sub">窓口情報とバックアップを管理します。</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-h" style="margin-top:0">窓口情報（返信・報告に使用）</div>
+      <div class="field"><label>窓口名</label><input type="text" id="s-name"></div>
+      <div class="field"><label>担当者名</label><input type="text" id="s-person"></div>
+      <div class="two">
+        <div class="field"><label>受付時間</label><input type="text" id="s-hours" placeholder="平日 9:00〜17:00 など"></div>
+        <div class="field"><label>連絡先</label><input type="text" id="s-contact" placeholder="メール・電話など"></div>
+      </div>
+      <button class="btn" id="save-settings">保存</button>
+    </div>
+    <div class="card">
+      <div class="section-h" style="margin-top:0">バックアップ</div>
+      <p class="sub" style="margin-bottom:14px">データはこのブラウザ内にのみあります。定期的にファイルへ書き出してください。</p>
+      <div class="row">
+        <button class="btn ghost sm" id="export">バックアップを書き出す</button>
+        <button class="btn ghost sm" id="import-btn">バックアップを読み込む</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none">
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_C='hcm2_cases',LS_S='hcm2_set',LS_CO='hcm2_companies';
+let storageOK=true;try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){storageOK=false}
+if(!storageOK){const p=document.querySelector('.scope');p.innerHTML='⚠️ このプレビュー内では保存できません。ファイルを保存し、ご自身のパソコンで開いてください。';p.style.background='var(--red-bg)';p.style.color='var(--red)';}
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cases=load(LS_C,[]),companies=load(LS_CO,[]),
+settings=load(LS_S,{name:'おぶすま社会保険労務士事務所 ハラスメント相談窓口',person:'',hours:'平日 9:00〜17:00',contact:''});
+
+const views={list:'view-list',new:'view-new',detail:'view-detail',companies:'view-companies',settings:'view-settings'};
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById(views[v]).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  if(v==='list'){fillCompanyFilter();renderList();}
+  if(v==='new')fillCompanySelect();
+  if(v==='companies')renderCompanies();
+  if(v==='settings')fillSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+document.getElementById('back-list').onclick=()=>go('list');
+
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* 緊急度 */
+function computeLevel(){
+  const crit=[...document.querySelectorAll('.tg[data-crit]')].some(c=>c.checked);
+  const warn=[...document.querySelectorAll('.tg:not([data-crit])')].some(c=>c.checked);
+  return crit?'緊急':warn?'要注意':'通常';
+}
+function refreshLevel(){const lv=computeLevel(),el=document.getElementById('lvl');el.textContent=lv;el.className='badge b-'+lv;}
+document.querySelectorAll('.tg').forEach(c=>c.onchange=refreshLevel);
+
+/* 顧問先セレクト */
+function companyName(id){const c=companies.find(x=>x.id===id);return c?c.name:'（未設定）';}
+function fillCompanySelect(){
+  const s=document.getElementById('f-company');
+  s.innerHTML=companies.length?companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">先に「顧問先」を登録してください</option>';
+}
+function fillCompanyFilter(){
+  const s=document.getElementById('filter-company');const cur=s.value;
+  s.innerHTML='<option value="">すべての顧問先</option>'+companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  s.value=cur;
+}
+
+/* 受付保存 */
+document.getElementById('save-case').onclick=()=>{
+  const msg=document.getElementById('f-message').value.trim();
+  if(!companies.length){toast('先に「顧問先」を登録してください');go('companies');return;}
+  if(!msg){toast('相談内容を入力してください');return;}
+  const c={id:Date.now(),date:new Date().toISOString(),
+    companyId:document.getElementById('f-company').value,
+    channel:document.getElementById('f-channel').value,
+    category:document.getElementById('f-category').value,
+    name:document.getElementById('f-name').value.trim(),
+    contact:document.getElementById('f-contact').value.trim(),
+    anon:document.getElementById('f-anon').checked,
+    message:msg,level:computeLevel(),status:'受付',reported:false,reportedDate:null,
+    rec:{incidents:'',relation:'',evidence:'',impact:'',wishes:'',consent:'未確認',consentNote:'',objective:''},
+    log:[]};
+  cases.unshift(c);save(LS_C,cases);clearNew();toast('受け付けました');openDetail(c.id);
+};
+document.getElementById('cancel-new').onclick=clearNew;
+function clearNew(){['f-name','f-contact','f-message'].forEach(i=>document.getElementById(i).value='');document.getElementById('f-anon').checked=false;document.querySelectorAll('.tg').forEach(c=>c.checked=false);refreshLevel();}
+
+/* 一覧 */
+function renderList(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const fc=document.getElementById('filter-company').value,fs=document.getElementById('filter-status').value;
+  const list=document.getElementById('list');
+  const f=cases.filter(c=>{
+    const hit=!q||(c.message+c.category+c.name+(c.rec?.incidents||'')).toLowerCase().includes(q);
+    return hit&&(!fc||c.companyId===fc)&&(!fs||c.status===fs);
+  });
+  if(!f.length){list.innerHTML='<div class="empty">'+(cases.length?'該当する相談はありません。':'まだ相談はありません。「新規受付」から登録できます。')+'</div>';return;}
+  list.innerHTML=f.map(c=>`<div class="card case" onclick="openDetail(${c.id})">
+    <div class="case-top">
+      <span class="badge b-${c.level}">${c.level}</span>
+      <span class="status ${c.status}">${c.status}</span>
+      ${c.reported?'<span class="tag-reported">報告済</span>':''}
+      ${c.anon?'<span class="tag-anon">匿名</span>':''}
+      <span class="meta">${esc(companyName(c.companyId))}／${c.category}</span>
+      <span class="meta" style="margin-left:auto">${fmt(c.date)}</span>
+    </div>
+    <div class="case-body">${esc(c.message)}</div></div>`).join('');
+}
+document.getElementById('search').oninput=renderList;
+document.getElementById('filter-company').onchange=renderList;
+document.getElementById('filter-status').onchange=renderList;
+
+/* 詳細 */
+let current=null;
+function openDetail(id){
+  current=cases.find(c=>c.id===id);if(!current)return;const c=current;const r=c.rec||(c.rec={});
+  const comp=companies.find(x=>x.id===c.companyId);
+  document.getElementById('detail').innerHTML=`
+   <div class="case-top" style="margin-bottom:10px">
+     <span class="badge b-${c.level}">${c.level}</span>
+     <span class="status ${c.status}">${c.status}</span>
+     ${c.reported?'<span class="tag-reported">報告済 '+fmt(c.reportedDate)+'</span>':''}
+     ${c.anon?'<span class="tag-anon">匿名希望</span>':''}
+     <span class="meta" style="margin-left:auto">受付：${fmt(c.date)}</span>
+   </div>
+   <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(companyName(c.companyId))}<span style="font-weight:400;color:var(--muted);font-size:13px;margin-left:8px">${c.category}／受付：${c.channel}</span></div>
+   ${c.level==='緊急'?`<div class="escalate"><strong>緊急事案の可能性。</strong> 相談者の安全確保を最優先し、自動的な返信で完結させないでください。緊急連絡基準に従い、会社の緊急連絡先（${esc(comp?.emg||'未登録')}）・医療機関・警察等への連絡を提案／実施し、判断経緯を記録してください。返信は安全と即応を伝えるにとどめます。</div>`:''}
+
+   <dl class="kv" style="margin-top:8px">
+     <dt>相談者</dt><dd>${esc(c.name)||'（未記入）'}${c.anon?'（匿名希望）':''}</dd>
+     <dt>連絡先</dt><dd>${esc(c.contact)||'（未記入）'}</dd>
+   </dl>
+   <div class="section-h" style="margin-top:14px">相談内容（受信原文）</div>
+   <div class="field-view">${esc(c.message)}</div>
+
+   <div class="section-h">相談記録の整理 <span style="font-weight:400;font-size:12px;color:var(--muted)">申告内容と、客観的に確認した事項を分けて記録します</span></div>
+   <div class="note"><b>記録の原則：</b>相談者の申告（主張）と、窓口が客観的に確認した事項を区別する／評価的・断定的な表現を避ける／「行為者とされる者」を加害者と決めつけない。</div>
+   <div class="field"><label>申告された言動（日時・場所・内容・頻度）</label><textarea id="r-incidents">${esc(r.incidents)}</textarea></div>
+   <div class="two">
+     <div class="field"><label>行為者とされる者との関係</label><textarea id="r-relation" style="min-height:60px">${esc(r.relation)}</textarea></div>
+     <div class="field"><label>関係者・資料の有無</label><textarea id="r-evidence" style="min-height:60px" placeholder="目撃者、メール・録音・メモ等">${esc(r.evidence)}</textarea></div>
+   </div>
+   <div class="field"><label>心身・就業への影響／安全・健康上の懸念</label><textarea id="r-impact" style="min-height:60px">${esc(r.impact)}</textarea></div>
+   <div class="field"><label>相談者が希望する対応</label><textarea id="r-wishes" style="min-height:60px">${esc(r.wishes)}</textarea></div>
+   <div class="two">
+     <div class="field"><label>会社への共有について（相談者の意向）</label>
+       <select id="r-consent">
+         <option${r.consent==='未確認'?' selected':''}>未確認</option>
+         <option${r.consent==='報告に同意（全体）'?' selected':''}>報告に同意（全体）</option>
+         <option${r.consent==='報告に同意（範囲限定）'?' selected':''}>報告に同意（範囲限定）</option>
+         <option${r.consent==='報告を希望しない'?' selected':''}>報告を希望しない</option>
+       </select>
+     </div>
+     <div class="field"><label>共有範囲・意向のメモ</label><input type="text" id="r-consentnote" value="${esc(r.consentNote)}" placeholder="どこまで伝えてよいか等"></div>
+   </div>
+   <div class="field"><label>窓口が客観的に確認した事項<span class="opt">申告と区別</span></label><textarea id="r-objective" style="min-height:60px">${esc(r.objective)}</textarea></div>
+   <button class="btn sm" id="save-rec">相談記録を保存</button>
+
+   <div class="section-h">① 相談者への一次返信</div>
+   <div class="note"><b>前提：</b>守秘を示す／相談を理由とした不利益取扱いはないと伝える／窓口は事実認定しない（中立）／速やかに受理を知らせる／役割（受付・整理・同意のうえでの橋渡し）を明確にする。</div>
+   <div class="field"><label>返信の型</label>
+     <select id="pattern">
+       <option value="A">A：受理確認（初回・標準）</option><option value="B">B：ヒアリング日程調整</option>
+       <option value="C">C：匿名・情報提供のみ</option><option value="D">D：緊急・重大案件</option>
+       <option value="E">E：窓口の範囲外・別窓口の案内</option>
+     </select>
+   </div>
+   <div id="pattern-extra"></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn sm" id="gen">下書きを作成</button><button class="btn ghost sm" id="copy">コピー</button></div>
+   <div class="out" id="reply" style="display:none"></div>
+   <details><summary>返信で避けること（確認用）</summary><ul>
+     <li>事実認定・善悪の断定（「それはハラスメントです」「相手が悪い」等）</li>
+     <li>具体的な処分・解決の約束</li><li>本人の同意なく会社へ共有する前提の書き方</li>
+     <li>相談者を疑う・対応の遅れを責める表現</li><li>医療・法律の専門判断の断定（必要時は専門機関の案内にとどめる）</li>
+   </ul></details>
+
+   <div class="section-h">② 会社（甲）への報告書</div>
+   <div class="note"><b>この報告は「相談者の申告の記録」であり、窓口による事実認定ではありません。</b>事実確認・対応方針の決定は会社の役割です。報告は相談者の同意した範囲で、必要最小限にとどめます。（入電報告レポート料の対象）</div>
+   <div id="report-guard"></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn sm" id="gen-report">報告書を作成</button><button class="btn ghost sm" id="copy-report">コピー</button></div>
+   <div class="out" id="report" style="display:none"></div>
+   <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="mark-reported">${c.reported?'報告済を取消':'会社へ報告済にする'}</button></div>
+
+   <div class="section-h">状態と対応記録</div>
+   <div class="row" style="margin-bottom:12px">
+     ${['受付','記録作成中','会社報告済','完了'].map(s=>`<button class="btn ${c.status===s?'':'ghost'} sm" onclick="setStatus('${s}')">${s}</button>`).join('')}
+   </div>
+   <div class="row" style="margin-bottom:8px">
+     <input type="text" id="log-in" placeholder="対応した内容を記録（例：ヒアリング日程を打診）" style="flex:1;min-width:180px">
+     <button class="btn ghost sm" id="add-log">記録を追加</button>
+   </div>
+   <div class="log" id="log"></div>
+   <div class="row" style="margin-top:26px"><button class="btn danger sm" id="del">この相談を削除</button></div>`;
+
+  document.getElementById('save-rec').onclick=saveRec;
+  document.getElementById('pattern').value=suggestPattern(c);
+  renderExtra();updateReportGuard();
+  document.getElementById('pattern').onchange=()=>{renderExtra();document.getElementById('reply').style.display='none';};
+  document.getElementById('gen').onclick=genReply;document.getElementById('copy').onclick=()=>copyOut('reply');
+  document.getElementById('gen-report').onclick=genReport;document.getElementById('copy-report').onclick=()=>copyOut('report');
+  document.getElementById('r-consent').onchange=updateReportGuard;
+  document.getElementById('mark-reported').onclick=toggleReported;
+  document.getElementById('add-log').onclick=addLog;document.getElementById('del').onclick=delCase;
+  renderLog();go('detail');
+}
+function suggestPattern(c){if(c.level==='緊急')return 'D';if(c.anon||/匿名|情報提供|伝えたいだけ/.test(c.name+c.message))return 'C';return 'A';}
+function renderExtra(){
+  const p=document.getElementById('pattern').value,box=document.getElementById('pattern-extra');
+  if(p==='B')box.innerHTML=`<div class="field"><label>ヒアリング候補日時<span class="opt">1行に1つ</span></label><textarea id="slots" style="min-height:80px" placeholder="例）3月4日(火) 14:00〜"></textarea></div>`;
+  else if(p==='E')box.innerHTML=`<div class="field"><label>案内先</label><input type="text" id="referral" placeholder="例）会社の担当部署／公的相談機関 など"></div>`;
+  else box.innerHTML='';
+}
+function updateReportGuard(){
+  const cons=document.getElementById('r-consent').value,g=document.getElementById('report-guard');
+  if(cons==='報告を希望しない')g.innerHTML='<div class="consent-warn"><strong>相談者は会社への報告を希望していません。</strong> 個人が特定される情報の報告は控えてください。報告しないことにより生じ得る対応上の制約を記録し、匿名化・集計化した形での共有にとどめるか、相談者と共有範囲を再確認してください（緊急事案は緊急基準を優先）。</div>';
+  else if(cons==='未確認')g.innerHTML='<div class="consent-warn">会社への報告の前に、相談者へ報告内容・共有範囲を説明し、同意を確認してください。上の「会社への共有について」を更新してから報告書を作成します。</div>';
+  else g.innerHTML='';
+}
+function saveRec(){
+  const r=current.rec;
+  r.incidents=val('r-incidents');r.relation=val('r-relation');r.evidence=val('r-evidence');
+  r.impact=val('r-impact');r.wishes=val('r-wishes');r.consent=val('r-consent');r.consentNote=val('r-consentnote');r.objective=val('r-objective');
+  if(current.status==='受付')current.status='記録作成中';
+  persist();toast('相談記録を保存しました');updateReportGuard();
+}
+function setStatus(s){current.status=s;persist();openDetail(current.id);}
+function toggleReported(){
+  if(!current.reported){
+    if(current.rec.consent==='報告を希望しない'&&!confirm('相談者は報告を希望していません。それでも報告済にしますか？'))return;
+    current.reported=true;current.reportedDate=new Date().toISOString();if(current.status!=='完了')current.status='会社報告済';
+  }else{current.reported=false;current.reportedDate=null;}
+  persist();openDetail(current.id);
+}
+function addLog(){const v=val('log-in');if(!v)return;current.log.unshift({t:new Date().toISOString(),text:v});persist();renderLog();document.getElementById('log-in').value='';}
+function renderLog(){const el=document.getElementById('log');el.innerHTML=current.log.length?current.log.map(l=>`<div class="log-item"><div class="t">${fmt(l.t)}</div>${esc(l.text)}</div>`).join(''):'<div class="meta">まだ記録はありません。</div>';}
+function delCase(){if(!confirm('この相談を削除します。よろしいですか？（元に戻せません）'))return;cases=cases.filter(c=>c.id!==current.id);save(LS_C,cases);toast('削除しました');go('list');}
+function persist(){const i=cases.findIndex(c=>c.id===current.id);if(i>-1)cases[i]=current;save(LS_C,cases);}
+
+/* 一次返信テンプレート */
+function genReply(){
+  const c=current,s=settings,p=document.getElementById('pattern').value;
+  const name=c.name&&!c.anon&&!/匿名/.test(c.name)?c.name+' 様':'ご相談者様';
+  const nm=c.name&&!c.anon&&!/匿名/.test(c.name)?c.name+'様':'ご相談者様';
+  const win=s.name||'[窓口名]',per=s.person||'[担当者名]',hrs=s.hours||'[受付時間]',con=s.contact||'[連絡先]';
+  let t='';
+  if(p==='A')t=`件名：ご相談を受け付けいたしました（${win}）\n\n${name}\n\nこのたびは${win}にご相談をお寄せいただき、ありがとうございます。\nご連絡いただいた内容を、確かに受け付けいたしました。\n\nまずは、勇気を出してご相談くださったことに感謝申し上げます。\n不安なお気持ちの中でご連絡いただいたことと存じます。\n\n当窓口では、ご相談の内容を、${nm}のご同意なく会社その他の第三者に\nお伝えすることはございません。また、ご相談をされたことを理由に、\n${nm}が不利益な取扱いを受けることはありません。\n\n今後の進め方につきましては、${nm}のご意向を第一に確認しながら\n進めてまいります。差し支えなければ、詳しいお話をうかがうための\nお時間を調整させていただければと存じます。\n\nご希望の連絡方法（メール・電話・オンライン等）や、ご都合のよい日時が\nございましたら、お知らせください。\n\n［受付時間：${hrs}／${con}］\n\n${win}\n${per}`;
+  else if(p==='B'){const raw=(document.getElementById('slots')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);const slots=(raw.length?raw:['[候補日時1]','[候補日時2]','[候補日時3]']).map(x=>'・'+x).join('\n');
+    t=`件名：お話をうかがう日程についてのご相談（${win}）\n\n${name}\n\n先日はご相談をお寄せいただき、ありがとうございました。\nより詳しくお話をうかがえればと存じ、ご連絡いたしました。\n\n下記の候補日時のうち、ご都合のよいものをお知らせいただけますでしょうか。\nオンライン・お電話・対面のいずれでも承ります。\n\n${slots}\n\nお話しいただく内容は守秘のもと取り扱い、${nm}のご同意なく\n外部に共有することはございません。話せる範囲でかまいませんし、\n途中でお気持ちが変わった場合もご遠慮なくお申し出ください。\n\n${win}\n${per}`;}
+  else if(p==='C')t=`件名：ご連絡ありがとうございます（${win}）\n\nご連絡ありがとうございます。お寄せいただいた内容を確かに受け止めました。\n\n匿名でのご相談・情報提供として承ります。お名前や所属を無理に\nお知らせいただく必要はございません。いただいた内容は守秘のもとで\n取り扱います。\n\nなお、匿名でのご相談の場合、会社への確認や個別の対応などに一定の\n制約が生じる場合がございます。どこまで進めるかは、ご相談者様の\nご意向を尊重して対応いたします。\n\n［受付時間：${hrs}／${con}］\n\n${win}`;
+  else if(p==='D')t=`件名：ご連絡を受け取りました（${win}）\n\nご連絡いただき、ありがとうございます。内容を確かに受け取りました。\nできるだけ早くご対応したく存じます。\n\nいま安全が心配される状況がございましたら、ためらわず\n下記へご連絡ください。\n・生命・身体に差し迫った危険がある場合：110番／119番\n・［必要に応じて外部相談窓口（例：いのちの電話 等）を追記］\n\n当窓口としても、${nm}のご意向を確認しながら、速やかに対応を\n進めてまいります。折り返しご連絡いたしますので、連絡のつきやすい\n時間帯・方法をお知らせいただけますと幸いです。\n\n${win}\n${per}\n\n──────────\n【担当者向けメモ】緊急事案の可能性。自動返信で完結させず、\n安全確保と会社の緊急連絡先・関係機関への連絡を優先すること。`;
+  else if(p==='E'){const ref=document.getElementById('referral')?.value.trim()||'[案内先（例：会社の担当部署／公的相談機関 等）]';
+    t=`件名：ご相談ありがとうございます（${win}）\n\nご相談をお寄せいただき、ありがとうございます。\nいただいた内容を拝見いたしました。\n\nお困りの内容については、${ref}\nにてご相談いただくのが適していると考えられます。\n\nもちろん、ハラスメントに関わるお困りごとがございましたら、\n引き続き当窓口でお受けいたします。どちらか迷われる場合も、\nまずはお気軽にご連絡ください。\n\n${win}\n${per}`;}
+  const o=document.getElementById('reply');o.textContent=t;o.style.display='block';
+}
+
+/* 会社報告書テンプレート */
+function genReport(){
+  const c=current,s=settings,r=c.rec,comp=companies.find(x=>x.id===c.companyId);
+  const win=s.name||'[窓口名]',per=s.person||'[担当者名]';
+  const to=(comp?.report||'[報告先ご担当者]')+' 様';
+  const cname=comp?.name||'[企業名]';
+  const consentLine=r.consent==='報告に同意（全体）'?'相談者は、本内容を会社へ報告することに同意しています。'
+    :r.consent==='報告に同意（範囲限定）'?('相談者は、報告について範囲を限定して同意しています。'+(r.consentNote?'（'+r.consentNote+'）':''))
+    :r.consent==='報告を希望しない'?'※ 相談者は会社への報告を希望していません。個人が特定される情報の共有は控え、下記は取り扱いにご注意ください。'
+    :'※ 相談者への共有範囲の同意確認が未了です。送信前に同意を確認してください。';
+  let t=`件名：ハラスメントに関するご相談の受付報告（${cname}）\n\n${cname}\n${to}\n\nいつもお世話になっております。${win}です。\n下記のとおり、貴社従業員の方からのご相談を受け付けましたのでご報告いたします。\n\n本報告は、相談者の申告内容を整理した相談記録であり、当窓口が\n事実を認定したものではありません。事実確認・対応方針の決定・措置の\n実施は、貴社にてお願いいたします。また、相談されたことを理由とする\n不利益取扱いの防止にご配慮をお願いいたします。\n\n──────────\n■受付日時：${fmt(c.date)}\n■相談方法：${c.channel}\n■相談者：${c.anon?'匿名希望':(c.name||'（属性のみ）')}\n■相談区分：${c.category}\n■緊急度（窓口所見）：${c.level}\n\n■行為者とされる方との関係：\n${r.relation||'（確認中）'}\n\n■申告された言動（日時・場所・内容・頻度）：\n${r.incidents||'（確認中）'}\n\n■関係者・資料の有無：\n${r.evidence||'（確認中）'}\n\n■心身・就業への影響／安全・健康上の懸念：\n${r.impact||'（確認中）'}\n\n■相談者が希望する対応：\n${r.wishes||'（確認中）'}\n\n■窓口が客観的に確認した事項：\n${r.objective||'（特になし）'}\n\n■会社への共有について：\n${consentLine}\n──────────\n\nつきましては、貴社にて事実確認等の初動対応をご検討いただけますと\n幸いです。ご不明な点がございましたらご連絡ください。\n\n${win}\n${per}`;
+  if(c.level==='緊急')t='【至急】'+t+'\n\n※ 本件は緊急度が高い可能性があります。速やかな受領確認と初動対応をお願いいたします。';
+  const o=document.getElementById('report');o.textContent=t;o.style.display='block';
+}
+function copyOut(id){const t=document.getElementById(id).textContent;if(!t){toast('先に作成してください');return;}navigator.clipboard?.writeText(t).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));}
+
+/* 顧問先 */
+document.getElementById('add-company').onclick=()=>{
+  const name=val('c-name');if(!name){toast('企業名を入力してください');return;}
+  companies.push({id:'co'+Date.now(),name,report:val('c-report'),reportc:val('c-reportc'),emg:val('c-emg'),band:val('c-band')});
+  save(LS_CO,companies);['c-name','c-report','c-reportc','c-emg'].forEach(i=>document.getElementById(i).value='');
+  toast('登録しました');renderCompanies();
+};
+function renderCompanies(){
+  const el=document.getElementById('company-list');
+  el.innerHTML=companies.length?companies.map(c=>`<div class="comp-item">
+    <div style="flex:1"><span class="nm">${esc(c.name)}</span><br><span class="meta">報告先：${esc(c.report)||'—'}／緊急：${esc(c.emg)||'—'}／${esc(c.band)}</span></div>
+    <button class="btn danger sm" onclick="delCompany('${c.id}')">削除</button></div>`).join(''):'<div class="empty">顧問先が未登録です。上から登録してください。</div>';
+}
+function delCompany(id){
+  if(cases.some(c=>c.companyId===id)){if(!confirm('この顧問先に紐づく相談があります。削除すると一覧で企業名が「未設定」になります。続けますか？'))return;}
+  else if(!confirm('この顧問先を削除しますか？'))return;
+  companies=companies.filter(c=>c.id!==id);save(LS_CO,companies);renderCompanies();
+}
+
+/* 設定・バックアップ */
+function fillSettings(){document.getElementById('s-name').value=settings.name||'';document.getElementById('s-person').value=settings.person||'';document.getElementById('s-hours').value=settings.hours||'';document.getElementById('s-contact').value=settings.contact||'';}
+document.getElementById('save-settings').onclick=()=>{settings={name:val('s-name'),person:val('s-person'),hours:val('s-hours'),contact:val('s-contact')};save(LS_S,settings);toast('保存しました');};
+document.getElementById('export').onclick=()=>{const data=JSON.stringify({cases,companies,settings,exported:new Date().toISOString()},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='soudan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+document.getElementById('import-btn').onclick=()=>document.getElementById('import-file').click();
+document.getElementById('import-file').onchange=(e)=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!confirm('読み込むと現在のデータは置き換わります。よろしいですか？'))return;cases=d.cases||[];companies=d.companies||[];settings=d.settings||settings;save(LS_C,cases);save(LS_CO,companies);save(LS_S,settings);toast('読み込みました');go('list');}catch(err){toast('ファイルを読み込めませんでした');}};rd.readAsText(f);};
+
+/* util */
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function esc(s){return(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function fmt(iso){if(!iso)return'';const d=new Date(iso);return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+window.openDetail=openDetail;window.setStatus=setStatus;window.delCompany=delCompany;
+fillCompanyFilter();renderList();refreshLevel();
+</script>
+</body>
+</html>
